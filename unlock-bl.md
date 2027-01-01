@@ -46,6 +46,8 @@
 6. **B5 恢复 GPT**：按包内 B5 刷回官方 GPT。
 7. **恢复原始 boot 链**：从解锁前备份恢复原始 ABL、XBL、boot/vendor_boot/init_boot、misc 等，擦除
    `userdata` 和 `metadata`。
+8. **修正设备树**：K60 Pro 改包写入的 dtbo 不是 vermeer 的设备树，导致 Android 和 Linux 都无法引导。
+   最终把设备树分区重刷为 vermeer 正确的 dtbo 后才成功引导。
 
 ## 踩过的坑（该测试机特有）
 
@@ -53,9 +55,10 @@
   导致 Android 启动后退回 fastboot。用解锁前备份的 LUN4 GPT 主/备扇区重建了精确的原始 GPT
   （`gpt_both4_current.bin`）并刷回，slot 状态恢复。上游 B5 的 GPT 与该测试机 GPT 在分区名和边界上相同，
   但属性标志不同，**不是逐字节还原**。
-- **Android 最终仍无法启动**：上游指南的最后一步是刷完整的官方 fastboot ROM；本次只从备份逐个恢复分区，
-  没有全量刷 ROM，因此剩余问题可能在 system/AVB 或固件版本组合上。解锁本身是成功的，解锁状态保存在 RPMB 中，
-  与 Android 能否启动无关。
+- **设备树分区错误是引导失败的关键原因**：K60 Pro 改包中的 dtbo 不是 vermeer 的设备树，导致 Android 和
+  Linux 都无法引导。最终把设备树分区重刷为 vermeer 正确的 dtbo 后才成功引导。早期曾怀疑是“只按分区恢复、
+  未刷完整官方 ROM”导致 Android 无法启动，但真正阻塞点是设备树分区；找到并重刷正确的 dtbo 后才解决。
+  解锁本身是成功的，解锁状态保存在 RPMB 中，与能否引导无关。
 - **通用 B3 脚本没有 anti 检查**：`K70_UBL/B3/flash_all.bat` 不检查 anti，`K70_6SPro_ENG_FIX` 会检查。
   anti > 1 时使用降级包属于经典硬砖场景。
 - **包是 K60 Pro 改的**：完成后 `product` 显示 `socrates`；该测试机是 `vermeer`，不要与 K70 Pro（`manet`）混淆。
