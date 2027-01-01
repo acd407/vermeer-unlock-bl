@@ -1,0 +1,17 @@
+diff --git a/board/qualcomm/vermeer.env b/board/qualcomm/vermeer.env
+index b9d2bbb9..70b3f0e1 100644
+--- a/board/qualcomm/vermeer.env
++++ b/board/qualcomm/vermeer.env
+@@ -1,8 +1,8 @@
+-bootdelay=0
++bootdelay=-1
+ bootretry=1
+-stdin=serial,button-kbd
+-stdout=serial,vidconsole
+-stderr=serial,vidconsole
++stdin=serial,button-kbd,usbacm
++stdout=serial,vidconsole,usbacm
++stderr=serial,vidconsole,usbacm
+ boot_targets=
+ bootmeths=extlinux
+ 

@@ -1,0 +1,13 @@
+diff --git a/board/qualcomm/vermeer.env b/board/qualcomm/vermeer.env
+index b9d2bbb9..9224476c 100644
+--- a/board/qualcomm/vermeer.env
++++ b/board/qualcomm/vermeer.env
+@@ -13,7 +13,7 @@ local_console=setenv stdin serial,button-kbd; \
+ usb_console=setenv stdin serial,button-kbd,usbacm; \
+ 	setenv stdout serial,vidconsole,usbacm; \
+ 	setenv stderr serial,vidconsole,usbacm
+-bootcmd=bootmenu 30
++bootcmd=bootmenu 3
+ menucmd=setenv bootcmd run menucmd; bootmenu -1
+ fastboot=run local_console; fastboot -l ${fastboot_addr_r} usb 0
+ usb_storage=if run vermeer_prepare; then run local_console; \
