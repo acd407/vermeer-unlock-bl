@@ -13,6 +13,7 @@ Bootloader 解锁 → 修正设备树 → 直接启动 Debian Linux → Phosh �
 - [`unlock-bl.md`](unlock-bl.md)：基于第三方 `18xjul08` 解锁包的 Bootloader 解锁过程、测试机踩坑与风险说明。
 - [`linux-debian.md`](linux-debian.md)：LUN0 重分区、mainline 内核、A 槽无 U-Boot 直启、硬件功能与 Phosh 桌面的最终路线。
 - [`source-patches.md`](source-patches.md) 与 [`patches/`](patches/)：适配过程中对 U-Boot 等上游源码的补丁说明与补丁文件。
+- [`reproduce.md`](reproduce.md)：上游仓库锁定 commit、构建命令与重建步骤。
 
 ## 相互关系
 
