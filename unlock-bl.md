@@ -6,9 +6,8 @@
 > 本文记录的是：在一台 Redmi K70（`vermeer`）上按这些包执行的过程、把 Windows `flash_all.bat` 步骤换成
 > Linux `fastboot` 命令的做法，以及实际遇到的坑。
 
-**测试结果**：`fastboot getvar unlocked` 返回 `yes`。解锁后 Android 无法启动并退回 fastboot，
-之后该测试机转向 Linux。不要在已经解锁的设备上重复执行，也不要运行 `fastboot oem lock` 或
-`fastboot flashing lock`。
+**测试结果**：`fastboot getvar unlocked` 返回 `yes`。解锁后完成设备树修复，测试机最终运行 Debian Linux。
+不要在已经解锁的设备上重复执行，也不要运行 `fastboot oem lock` 或 `fastboot flashing lock`。
 
 ## 上游仓库与解锁包
 
@@ -52,12 +51,11 @@
 ## 踩过的坑（该测试机特有）
 
 - **B5 官方 GPT 清掉了 A/B slot 属性**：刷回上游 B5 GPT 后 `slot-retry-count`、`slot-successful` 等属性丢失，
-  导致 Android 启动后退回 fastboot。用解锁前备份的 LUN4 GPT 主/备扇区重建了精确的原始 GPT
-  （`gpt_both4_current.bin`）并刷回，slot 状态恢复。上游 B5 的 GPT 与该测试机 GPT 在分区名和边界上相同，
+  系统无法从槽位启动。正确做法是用解锁前备份的 LUN4 GPT 主/备扇区重建精确的原始 GPT
+  （`gpt_both4_current.bin`）并刷回。上游 B5 的 GPT 与该测试机 GPT 在分区名和边界上相同，
   但属性标志不同，**不是逐字节还原**。
-- **设备树分区错误是引导失败的关键原因**：K60 Pro 改包中的 dtbo 不是 vermeer 的设备树，导致 Android 和
-  Linux 都无法引导。最终把设备树分区重刷为 vermeer 正确的 dtbo 后才成功引导。早期曾怀疑是“只按分区恢复、
-  未刷完整官方 ROM”导致 Android 无法启动，但真正阻塞点是设备树分区；找到并重刷正确的 dtbo 后才解决。
+- **设备树分区（dtbo）必须是 vermeer 的正确版本**：K60 Pro 改包中的 dtbo 不是 vermeer 的设备树，
+  会导致 Android 和 Linux 都无法引导。解锁后把设备树分区重刷为 vermeer 正确的 dtbo，才会成功引导。
   解锁本身是成功的，解锁状态保存在 RPMB 中，与能否引导无关。
 - **通用 B3 脚本没有 anti 检查**：`K70_UBL/B3/flash_all.bat` 不检查 anti，`K70_6SPro_ENG_FIX` 会检查。
   anti > 1 时使用降级包属于经典硬砖场景。

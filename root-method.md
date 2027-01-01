@@ -15,7 +15,7 @@
 | 内核物理基址 | `KPHYS = 0xa8000000`（关闭 KASLR 后跨重启稳定） |
 | 内核虚拟基址 | `_text = 0xffffffc008000000` |
 
-## 方法 A：改代码，由 CPU 写 cred（已验证可靠）
+## 取得临时 root：修改 `__do_sys_capset`（已验证）
 
 1. 以 `nokaslr` + `androidboot.selinux=permissive` 启动，确认 KASLR 已关闭。
 2. 用 `dma_heap` 独占一块带已知物理基址的 CMA 内存作锚点，建立伪造 SMMU 表，获得稳定的 GPU 物理读写。
@@ -27,14 +27,9 @@
 副作用：`__do_sys_capset` 会被永久修改，任何进程调用 capset 都会触发 shellcode；
 应在 patch 前保存原 19 字并在使用后恢复。
 
-## 方法 B：纯数据改 cred（未打通）
-
-遍历 `init_task.tasks` 找到自身进程并直接修改 `cred`。GPU 能读回 `cred.uid=0`，但 CPU 侧
-`getuid()` 仍返回 2000，卡在 GPU/SMMU 写与 CPU 缓存不一致。后来曾侥幸成功一次，但不可靠，最终改用方法 A。
-
 ## bootless MagiskSU（已验证）
 
-在方法 A 得到完整 caps 的 uid=0 后，不需要修改 boot，也不需要解锁 BL：
+取得完整 caps 的 uid=0 后，不需要修改 boot，也不需要解锁 BL：
 
 1. 解包 Magisk v30.7 APK 的 `lib/arm64-v8a/*`（改名为 magisk、magiskpolicy、magiskinit、magiskboot、busybox）
    及 `assets/*.sh`、`stub.apk`，推到 `/data/local/tmp/magisk/`。
@@ -66,7 +61,7 @@
 - kernel 符号地址以关闭 KASLR 后的链接地址为准；从 `_stext`（`KPHYS + 0x10000`）开始扫描。
 - GPU 读原语需要用周期性地重建 GPU context 保持稳定；扫描应避开 hypervisor、modem、ADSP、bootloader
   保留区等物理内存禁区，否则可能直接触发 kernel panic。
-- 通过 `adb shell` 执行的进程带 `no_new_privs`，改 cred 后 exec 会被拒绝；需要 root shell 时应使用方法 A。
+- 通过 `adb shell` 执行的进程带 `no_new_privs`，改 cred 后 exec 会被拒绝；需要 root shell 时应使用上述 CPU 写 cred 的方法。
 - 这套方法没有持久化：所有修改都在 RAM 中，重启即恢复。
 
 本仓库只保留方法说明，不包含原始 exploit 源码、shellcode 二进制或 Magisk 脚本。

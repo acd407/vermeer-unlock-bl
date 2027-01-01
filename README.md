@@ -3,7 +3,7 @@
 本文记录在一台 Redmi K70（代号 `vermeer`，SoC SM8550）上完成的 Android 临时 root 与
 Bootloader 解锁过程，供同类机型或其他开发者参考。
 
-> **测试设备最终状态**：BL 已解锁；Android 无法启动；A 槽运行 Debian Linux。
+> **测试设备最终状态**：BL 已解锁；最终由 A 槽直接启动 Debian Linux。
 > 文档中的步骤是特定机型和系统版本上的实测记录，不要在日常使用的设备上重复执行。
 
 ## 文档
@@ -15,7 +15,8 @@ Bootloader 解锁过程，供同类机型或其他开发者参考。
 ## 两者的关系
 
 临时 root 是本次 BL 解锁的前置步骤：解锁流程需要先取得 root，才能写工厂 ABL、刷工程包并完成解锁。
-解锁完成后不再需要每次开机执行 root；该测试设备随后转向了 Linux。
+解锁完成后不再需要每次开机执行 root；该测试设备最终转向了 Debian Linux。
+解锁后还必须把设备树分区（dtbo）修正为 vermeer 的正确版本，详见 [`unlock-bl.md`](unlock-bl.md)。
 
 ## 范围与免责声明
 
