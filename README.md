@@ -10,7 +10,7 @@ Bootloader 解锁过程，供同类机型或其他开发者参考。
 
 - [`root-method.md`](root-method.md)：BL 锁定且不改 boot 时，通过 GPU 漏洞取得临时 root 的方法
   （GPU 物理读写 → 关闭 KASLR → 修改 `__do_sys_capset` 执行 cred shellcode → bootless Magisk）。
-- [`unlock-bl.md`](unlock-bl.md)：Bootloader 解锁的步骤、结果与风险说明。
+- [`unlock-bl.md`](unlock-bl.md)：基于第三方 `18xjul08` 解锁包的 Bootloader 解锁过程、测试机踩坑与风险说明。
 
 ## 两者的关系
 
